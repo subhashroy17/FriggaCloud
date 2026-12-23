@@ -1,0 +1,55 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #20231f;
+  background: #f1f3ed;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+}
+
+.setup-card {
+  max-width: 34rem;
+  margin: min(12vh, 7rem) auto 0;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid #d9ded3;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+h1 {
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #d9ded3;
+}
+
+.connection p {
+  margin: 0;
+}
+
+[data-state='connected'] {
+  color: #28633b;
+}
+
+[data-state='unavailable'] {
+  color: #991f1f;
+}
+
+button {
+  border: 0;
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  background: #254a33;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
