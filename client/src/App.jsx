@@ -144,6 +144,7 @@ export default function App() {
         <div className="page-heading">
           <h1>Project issues</h1>
           <p>Report bugs, track progress, and close the loop.</p>
+          <a className="secondary new-issue-link" href="#issue-title">Jump to issue form</a>
         </div>
 
         <div className="workspace-layout">

@@ -1,19 +1,22 @@
 # Issue Tracker
 
-A MERN issue tracker for small project teams. Bug reports in chat can get buried. This app gives the team one queue for reporting bugs, setting priorities, and moving issues from open to resolved.
+Bug reports are easy to lose in a group chat. This small MERN app gives a project team one place to report bugs, see what needs attention, and track the fixes.
 
 ![Issue Tracker showing open, in-progress, and resolved issues alongside the issue form](docs/issue-tracker.jpg)
 
-## Features
+The screenshot uses sample issues.
 
-- Create issues with a title, optional description, and low, medium, or high priority.
-- Edit details and move an issue through **Open**, **In progress**, and **Resolved**.
-- Filter the queue by status and confirm before deleting an issue.
-- Store issues in MongoDB across page reloads and server restarts.
+## Using the app
 
-## Stack and architecture
+1. Enter a title in the **New issue** form. Add a description if it helps, choose low, medium, or high priority, and click **Create issue**.
+2. Click **Edit** to change the details or move the issue from **Open** to **In progress** or **Resolved**.
+3. Use the status filters to find issues. To remove one, click **Delete**, then confirm.
 
-React renders the issue form and queue. Vite serves the client during development and forwards `/api` requests to Express. Node.js runs Express, which validates requests, reuses a MongoDB client, and returns JSON. The official MongoDB driver stores documents in the `issues` collection. In a production build, Express also serves the compiled React assets.
+Issues are saved in MongoDB, so they’re still there after you reload the page or restart the server.
+
+## How it works
+
+React handles the form and issue list. During development, Vite forwards `/api` requests to Express. Express runs on Node.js, checks the input, and uses one MongoDB client to read and write issues. After a production build, Express also serves the React app.
 
 | Location | Responsibility |
 | --- | --- |
@@ -25,11 +28,13 @@ React renders the issue form and queue. Vite serves the client during developmen
 
 ## Run locally
 
-Install Node.js 22.12 or later, npm, and [MongoDB Community Server](https://www.mongodb.com/docs/manual/administration/install-community/). Start MongoDB on `127.0.0.1:27017` and run these commands from the repository root.
+You’ll need Node.js 22.12 or later, npm, and [MongoDB Community Server](https://www.mongodb.com/docs/manual/administration/install-community/). Start MongoDB on `127.0.0.1:27017`. From the repository root, install the dependencies.
 
 ```sh
 npm ci
 ```
+
+Start the API and the client in separate terminals.
 
 ```sh
 # Terminal 1
@@ -39,9 +44,9 @@ npm run dev:server
 npm run dev:client
 ```
 
-Open [the app](http://127.0.0.1:5173). On Windows PowerShell, use `npm.cmd` if `npm` is blocked by the shell's execution policy.
+Open [the app](http://127.0.0.1:5173). If PowerShell blocks `npm`, use `npm.cmd` in the commands above.
 
-The app defaults to the `frigga_issue_tracker` database and creates the collection on the first write. For a different MongoDB deployment, copy `server/.env.example` to `server/.env` and set `MONGODB_URI` and `MONGODB_DATABASE`. Keep database credentials in that ignored file or in environment variables.
+The first saved issue creates the `issues` collection in `frigga_issue_tracker`. If you’re using a different MongoDB instance, copy `server/.env.example` to `server/.env` and set `MONGODB_URI` and `MONGODB_DATABASE`. Keep any credentials in that ignored file or in environment variables.
 
 For a single local server, run `npm run build` and then `npm start`. Open [the production build](http://127.0.0.1:3001).
 
@@ -57,20 +62,20 @@ For a single local server, run `npm run build` and then `npm start`. Open [the p
 
 Invalid input returns `400`, missing issues return `404`, and a database outage returns `503`. Request bodies use JSON. The title limit is 120 characters and the description limit is 2,000.
 
-## Verification
+## Testing
 
-With MongoDB running, execute `npm test`. The test creates and removes an isolated database. It checks invalid input, MongoDB persistence across an Express restart, status transitions, filtering, deletion, and missing IDs. Set `MONGODB_TEST_URI` to use a dedicated test server. The MongoDB account used for that test needs permission to create and drop its temporary database.
+With MongoDB running, run `npm test`. The test saves an issue, restarts Express, and looks up the same issue again. It also checks status changes, filters, deletion, and how the API responds to bad input or a missing issue. The test creates and drops its own database. To point it at a separate MongoDB instance, set `MONGODB_TEST_URI` and use a database account that can create and drop the test database.
 
-To verify the browser workflow, create an issue, reload the page, edit its status to **In progress**, and check the matching filter. Resolve it, check the **Resolved** filter, then delete it and confirm the deletion. The demo also checked that edits and deletions persisted after reload. An isolated development check confirmed that issue requests recover when MongoDB becomes available after an outage.
+For a quick browser check, create an issue, reload, and make sure it’s still there. Then resolve it, find it under **Resolved**, and delete it. The browser checks also covered edits and confirmed that deletions persisted after a reload. A separate check showed that issue requests recovered once MongoDB was available again.
 
 ## Code0 development log
 
-**1. Trace the health request.** The developer asked Code0 Chat to trace `GET /api/health` from the React setup screen through Vite to Express. Code0 explained the relative URL, proxy, and when the setup screen would show an outage. Local HTTP checks independently confirmed matching direct and proxied responses, the proxy error with Express stopped, and recovery after restart. This walkthrough informed the frontend's API connection checks.
+1. **Tracing a request.** I asked Code0 Chat what happens when the starter React screen calls `/api/health`. It showed how the relative URL reaches Vite and gets forwarded to Express. The HTTP checks matched that explanation. Both URLs returned the same response, the proxy request failed when Express stopped, and it worked again after restart.
 
-**2. Review file dependencies.** During the final review, the Code0 Files graph showed `App.jsx`, `server.js`, and `issues.js` as indexed nodes with their incoming and outgoing dependency counts. Reading the imports independently confirmed that `server.js` mounts the router from `issues.js` and the browser sends requests over HTTP. The architecture table reflects that split between the client, server setup, and route logic.
+2. **Checking how the files fit together.** The Code0 file graph helped locate `App.jsx`, `server.js`, and `issues.js` during the final review. The imports and request code confirmed the split shown above. Express loads the issue routes from `issues.js`, and React reaches them over HTTP.
 
-**3. Review the implementation history.** Code0 Git Tree showed the React and Express setup commit and the completed MongoDB-backed application commit on `main`. The commit was independently checked with Git and the GitHub remote. This confirmed that the implementation being reviewed was committed and pushed.
+3. **Checking what was pushed.** Code0 Git Tree showed the starter commit and the completed MongoDB app on `main`. The local commit was checked against GitHub with Git to confirm the finished version was on the remote branch.
 
 ## Known limitations
 
-The app is designed for a small, local workspace. It uses a shared issue queue and has no accounts, permissions, pagination, or per-project separation. The screenshot uses sample issues in an isolated demo database.
+The app uses one shared queue for a small local team. Accounts, permissions, pagination, and separate project queues are outside its current scope.
